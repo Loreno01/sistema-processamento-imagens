@@ -78,7 +78,7 @@ Como resultado final, é exibido `TODOS OS TESTES OK` ou a quantidade de falhas.
 | Transformações Geométricas | Transladar, rotacionar, espelhar, aumentar, diminuir |
 | Filtros | Grayscale, threshold, passa-baixa, passa-alta |
 | Morfologia Matemática | Dilatação, erosão, abertura, fechamento, afinamento |
-| Extração de Características | Cinco desafios (ver tabela abaixo) |
+| Extração de Características | Cinco desafios (tabela abaixo com descrições) |
 
 ---
 
@@ -133,7 +133,7 @@ As imagens ficam em `test-images/` e devem conter no nome o tipo do desafio:
 
 A subpasta `Ultra Hard Testes/` contém casos adicionais criados por mim, visando um teste ainda mais profundo nas soluções dos desafios, as outras imagens foram disponibilizadas pela professora.
 
-Para testar as seções de transformações geométricas e filtros, use a imagem `Imagem lena - PDI.png` em `test-images/`.
+Para testar as seções de transformações geométricas e filtros, use a imagem `Imagem PDI - Lena.png` em `test-images/`.
 
 Para testar a seção de morfologia matemática, use a imagem `Afinamento.png` em `test-images/`.
 
