@@ -1,22 +1,24 @@
 package br.com.imageprocessing.ui;
 
-import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
+
+import javax.swing.*;
 
 import br.com.imageprocessing.controller.FileController;
 import br.com.imageprocessing.service.geometric.GeometricService;
 import br.com.imageprocessing.service.filters.FilterService;
+import br.com.imageprocessing.service.features.FeatureExtractionService;
+import br.com.imageprocessing.service.morphology.MorphologyService;
 
+// Interface principal com menus de operação sobre a imagem
 public class MainFrame extends JFrame {
 
     private ImagePanel originalPanel;
     private ImagePanel transformedPanel;
-
     private FileController fileController;
 
     public MainFrame() {
-
         setTitle("Sistema de Processamento de Imagens");
         setSize(1200, 720);
         setLocationRelativeTo(null);
@@ -26,12 +28,10 @@ public class MainFrame extends JFrame {
 
         createLayout();
         createMenu();
-
         setVisible(true);
     }
 
     private void createLayout() {
-
         setLayout(new BorderLayout());
 
         JPanel header = new JPanel(new GridLayout(2, 1));
@@ -53,10 +53,10 @@ public class MainFrame extends JFrame {
         originalPanel = new ImagePanel();
         transformedPanel = new ImagePanel();
 
-        // Cria os títulos das imagens
+        // Cabeçalho e rótulos das duas imagens
         JPanel titleImagePanel = new JPanel(new GridLayout(1, 2, 15, 15));
         titleImagePanel.setBackground(new Color(230, 230, 230));
-        titleImagePanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0)); // Espaço abaixo
+        titleImagePanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
 
         JLabel originalTitle = new JLabel("Imagem Original", SwingConstants.CENTER);
         originalTitle.setFont(new Font("Arial", Font.BOLD, 14));
@@ -66,7 +66,6 @@ public class MainFrame extends JFrame {
         transformedTitle.setFont(new Font("Arial", Font.BOLD, 14));
         titleImagePanel.add(transformedTitle);
 
-        // Cria os painéis das imagens
         JPanel imagePanel = new JPanel(new GridLayout(1, 2, 15, 15));
         imagePanel.setBackground(new Color(230, 230, 230));
 
@@ -77,17 +76,24 @@ public class MainFrame extends JFrame {
         center.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         center.setBackground(new Color(230, 230, 230));
 
-        // Define o posicionamento dos títulos e dos painéis das imagens
         center.add(titleImagePanel, BorderLayout.NORTH);
         center.add(imagePanel, BorderLayout.CENTER);
+
+        JButton limparFiltrosBtn = new JButton("Limpar filtros");
+        limparFiltrosBtn.setFocusPainted(false);
+        limparFiltrosBtn.addActionListener(e -> fileController.resetTransformedImage());
+
+        JPanel footer = new JPanel();
+        footer.setBackground(new Color(230, 230, 230));
+        footer.add(limparFiltrosBtn);
+        center.add(footer, BorderLayout.SOUTH);
+
         add(center, BorderLayout.CENTER);
     }
 
     private void createMenu() {
-
         JMenuBar menuBar = new JMenuBar();
 
-        // Cria o menu - Arquivo
         JMenu menuArquivo = new JMenu("Arquivo");
 
         JMenuItem abrir = new JMenuItem("Abrir imagem");
@@ -95,6 +101,9 @@ public class MainFrame extends JFrame {
 
         JMenuItem salvar = new JMenuItem("Salvar imagem");
         salvar.addActionListener(e -> fileController.saveImage());
+
+        JMenuItem limparFiltros = new JMenuItem("Limpar filtros");
+        limparFiltros.addActionListener(e -> fileController.resetTransformedImage());
 
         JMenuItem sobre = new JMenuItem("Sobre");
         sobre.addActionListener(e -> showAbout());
@@ -104,35 +113,28 @@ public class MainFrame extends JFrame {
 
         menuArquivo.add(abrir);
         menuArquivo.add(salvar);
+        menuArquivo.add(limparFiltros);
         menuArquivo.addSeparator();
         menuArquivo.add(sobre);
         menuArquivo.add(sair);
 
-        // Cria o menu - Transformações Geométricas
         JMenu menuGeometricas = new JMenu("Transformações Geométricas");
 
-        // Transladar
         JMenuItem transladar = new JMenuItem("Transladar");
         transladar.addActionListener(e -> aplicarTranslacao());
 
-        // Rotacionar
         JMenuItem rotacionar = new JMenuItem("Rotacionar");
         rotacionar.addActionListener(e -> validateImage(img -> GeometricService.rotate(img)));
 
-        // Espelhar
         JMenu submenuEspelhar = new JMenu("Espelhar");
-        // Espelhar - Horizontal
         JMenuItem espelharHorizontal = new JMenuItem("Horizontal");
         espelharHorizontal.addActionListener(e -> validateImage(img -> GeometricService.mirrorHorizontal(img)));
-        // Espelhar - Vertical
         JMenuItem espelharVertical = new JMenuItem("Vertical");
         espelharVertical.addActionListener(e -> validateImage(img -> GeometricService.mirrorVertical(img)));
 
-        // Aumentar
         JMenuItem aumentar = new JMenuItem("Aumentar");
         aumentar.addActionListener(e -> validateImage(img -> GeometricService.scaleUp(img)));
 
-        // Diminuir
         JMenuItem diminuir = new JMenuItem("Diminuir");
         diminuir.addActionListener(e -> validateImage(img -> GeometricService.scaleDown(img)));
 
@@ -144,35 +146,25 @@ public class MainFrame extends JFrame {
         submenuEspelhar.add(espelharHorizontal);
         submenuEspelhar.add(espelharVertical);
 
-        // Cria o menu - Filtros
         JMenu menuFiltros = new JMenu("Filtros");
 
-        // Grayscale
         JMenuItem grayscale = new JMenuItem("Grayscale");
         grayscale.addActionListener(e -> validateImage(img -> FilterService.grayscale(img)));
 
-        // Threshold
         JMenuItem threshold = new JMenuItem("Threshold");
         threshold.addActionListener(e -> validateImage(img -> FilterService.threshold(img)));
 
-        // Passa Baixa
         JMenu submenuPassaBaixa = new JMenu("Passa Baixa");
-        // Passa Baixa - Média
         JMenuItem media = new JMenuItem("Média");
         media.addActionListener(e -> validateImage(img -> FilterService.lowPassMedia(img)));
-        // Passa Baixa - Gaussiano
         JMenuItem gaussiano = new JMenuItem("Gaussiano");
         gaussiano.addActionListener(e -> validateImage(img -> FilterService.lowPassGaussian(img)));
 
-        // Passa Alta
         JMenu submenuPassaAlta = new JMenu("Passa Alta");
-        // Passa Alta - Roberts
         JMenuItem roberts = new JMenuItem("Roberts");
         roberts.addActionListener(e -> validateImage(img -> FilterService.highPassRoberts(img)));
-        // Passa Alta - Sobel
         JMenuItem sobel = new JMenuItem("Sobel");
         sobel.addActionListener(e -> validateImage(img -> FilterService.highPassSobel(img)));
-        // Passa Alta - Canny
         JMenuItem canny = new JMenuItem("Canny");
         canny.addActionListener(e -> validateImage(img -> FilterService.highPassCanny(img)));
 
@@ -186,19 +178,63 @@ public class MainFrame extends JFrame {
         submenuPassaAlta.add(sobel);
         submenuPassaAlta.add(canny);
 
-        // Cria o menu - Morfologia Matemática
         JMenu menuMorfologia = new JMenu("Morfologia Matemática");
-        addPlaceholder(menuMorfologia, "Dilatação");
-        addPlaceholder(menuMorfologia, "Erosão");
-        addPlaceholder(menuMorfologia, "Abertura");
-        addPlaceholder(menuMorfologia, "Fechamento");
-        addPlaceholder(menuMorfologia, "Afinamento");
 
-        // Cria o menu - Extração de Características
+        JMenuItem dilatacao = new JMenuItem("Dilatação");
+        dilatacao.addActionListener(e -> validateImage(MorphologyService::dilate));
+
+        JMenuItem erosao = new JMenuItem("Erosão");
+        erosao.addActionListener(e -> validateImage(MorphologyService::erode));
+
+        JMenuItem abertura = new JMenuItem("Abertura");
+        abertura.addActionListener(e -> validateImage(MorphologyService::opening));
+
+        JMenuItem fechamento = new JMenuItem("Fechamento");
+        fechamento.addActionListener(e -> validateImage(MorphologyService::closing));
+
+        JMenu submenuAfinamento = new JMenu("Afinamento");
+
+        JMenuItem stentiford = new JMenuItem("Stentiford");
+        stentiford.addActionListener(e -> validateImage(MorphologyService::thinStentiford));
+
+        JMenuItem zhangSuen = new JMenuItem("Zhang-Suen");
+        zhangSuen.addActionListener(e -> validateImage(MorphologyService::thinZhangSuen));
+
+        JMenuItem holt = new JMenuItem("Holt");
+        holt.addActionListener(e -> validateImage(MorphologyService::thinHolt));
+
+        menuMorfologia.add(dilatacao);
+        menuMorfologia.add(erosao);
+        menuMorfologia.add(abertura);
+        menuMorfologia.add(fechamento);
+        menuMorfologia.add(submenuAfinamento);
+        submenuAfinamento.add(stentiford);
+        submenuAfinamento.add(zhangSuen);
+        submenuAfinamento.add(holt);
+
         JMenu menuExtracao = new JMenu("Extração de Características");
-        addPlaceholder(menuExtracao, "Desafio");
 
-        // Barra de menus
+        JMenuItem challenge1 = new JMenuItem("Desafio 1");
+        challenge1.addActionListener(e -> validateFeature(img -> FeatureExtractionService.challenge1(img)));
+
+        JMenuItem challenge2 = new JMenuItem("Desafio 2");
+        challenge2.addActionListener(e -> validateFeature(img -> FeatureExtractionService.challenge2(img)));
+
+        JMenuItem challenge3 = new JMenuItem("Desafio 3");
+        challenge3.addActionListener(e -> validateFeature(img -> FeatureExtractionService.challenge3(img)));
+
+        JMenuItem challenge4 = new JMenuItem("Desafio 4");
+        challenge4.addActionListener(e -> validateFeature(img -> FeatureExtractionService.challenge4(img)));
+
+        JMenuItem challenge5 = new JMenuItem("Desafio 5");
+        challenge5.addActionListener(e -> validateFeature(img -> FeatureExtractionService.challenge5(img)));
+
+        menuExtracao.add(challenge1);
+        menuExtracao.add(challenge2);
+        menuExtracao.add(challenge3);
+        menuExtracao.add(challenge4);
+        menuExtracao.add(challenge5);
+
         menuBar.add(menuArquivo);
         menuBar.add(menuGeometricas);
         menuBar.add(menuFiltros);
@@ -207,8 +243,8 @@ public class MainFrame extends JFrame {
         setJMenuBar(menuBar);
     }
 
+    // Pede deslocamento X/Y e aplica translação
     private void aplicarTranslacao() {
-
         BufferedImage img = transformedPanel.getImage();
 
         if (img == null) {
@@ -228,48 +264,53 @@ public class MainFrame extends JFrame {
     }
 
     private void validateImage(ImageOperation op) {
-
         BufferedImage img = transformedPanel.getImage();
 
         if (img == null) {
             JOptionPane.showMessageDialog(this, "Abra uma imagem primeiro");
             return;
         }
+
         transformedPanel.setImage(op.apply(img));
     }
 
-    private void addPlaceholder(JMenu menu, String name) {
+    private void validateFeature(FeatureOperation op) {
+        BufferedImage img = transformedPanel.getImage();
 
-        JMenuItem item = new JMenuItem(name);
+        if (img == null) {
+            img = originalPanel.getImage();
+        }
 
-        item.addActionListener(e -> JOptionPane.showMessageDialog(this,
-                "Aqui será implementado: " + name));
+        if (img == null) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Abra uma imagem primeiro");
+            return;
+        }
 
-        menu.add(item);
+        String resultado = op.apply(img);
+        JOptionPane.showMessageDialog(this, resultado, "Resultado", JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void showAbout() {
-
         JDialog dialog = new JDialog(this, "Sobre", true);
         dialog.setSize(500, 200);
         dialog.setLocationRelativeTo(this);
-
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
-
         JLabel title = new JLabel("Sistema de Processamento de Imagens");
         title.setFont(new Font("Arial", Font.BOLD, 16));
 
         JLabel info = new JLabel("<html>" +
-                                 "<p>Projeto desenvolvido para a disciplina de Processamento Digital de Imagens</p>" +
-                                 "<p>Autor: Loreno Enrique Ribeiro<br><br></p>" +
-                                 "<p>Clique no link abaixo para acessar o projeto no Github: </p>" +
-                                 "</html>");
+                "<p>Projeto desenvolvido para a disciplina de Processamento Digital de Imagens</p>" +
+                "<p>Autor: Loreno Enrique Ribeiro<br><br></p>" +
+                "<p>Clique no link abaixo para acessar o projeto no Github: </p>" +
+                "</html>");
 
-        JLabel link = new JLabel("<html><a href=''>https://github.com/Loreno01/sistema-processamento-imagens</a></html>");
+        JLabel link = new JLabel(
+                "<html><a href=''>https://github.com/Loreno01/sistema-processamento-imagens</a></html>");
         link.setForeground(Color.BLUE);
         link.setCursor(new Cursor(Cursor.HAND_CURSOR));
-
         link.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
@@ -284,22 +325,22 @@ public class MainFrame extends JFrame {
 
         JPanel content = new JPanel();
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
-
         content.add(title);
         content.add(Box.createVerticalStrut(10));
         content.add(info);
         content.add(Box.createVerticalStrut(10));
         content.add(link);
-
         panel.add(content, BorderLayout.CENTER);
-
         dialog.setContentPane(panel);
         dialog.setVisible(true);
     }
 
-    // Interface
     private interface ImageOperation {
         BufferedImage apply(BufferedImage img);
+    }
+
+    private interface FeatureOperation {
+        String apply(BufferedImage img);
     }
 
     public ImagePanel getOriginalPanel() {

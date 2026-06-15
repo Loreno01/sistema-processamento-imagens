@@ -2,19 +2,17 @@ package br.com.imageprocessing.service.filters;
 
 import java.awt.image.BufferedImage;
 
+// Filtros de convolução, detecção de bordas e limiarização
 public class FilterService {
 
     // Grayscale
     public static BufferedImage grayscale(BufferedImage img) {
-
         int width = img.getWidth();
         int height = img.getHeight();
-
         BufferedImage result = new BufferedImage(width, height, img.getType());
 
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
-
                 int rgb = img.getRGB(x, y);
                 int r = (rgb >> 16) & 0xFF;
                 int g = (rgb >> 8) & 0xFF;
@@ -30,17 +28,14 @@ public class FilterService {
 
     // Threshold
     public static BufferedImage threshold(BufferedImage img) {
-
         int width = img.getWidth();
         int height = img.getHeight();
-
         BufferedImage result = new BufferedImage(width, height, img.getType());
 
         final int T = 128;
 
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
-
                 int rgb = img.getRGB(x, y);
                 int r = (rgb >> 16) & 0xFF;
 
@@ -54,7 +49,6 @@ public class FilterService {
 
     // Passa Baixa - Média
     public static BufferedImage lowPassMedia(BufferedImage img) {
-
         double[][] kernel = {
                 { 1, 1, 1 },
                 { 1, 1, 1 },
@@ -65,7 +59,6 @@ public class FilterService {
 
     // Passa Baixa - Gaussiano
     public static BufferedImage lowPassGaussian(BufferedImage img) {
-
         double[][] kernel = {
                 { 1, 2, 1 },
                 { 2, 4, 2 },
@@ -74,8 +67,8 @@ public class FilterService {
         return applyConvolution(img, kernel, 16);
     }
 
+    // Passa Alta - Roberts
     public static BufferedImage highPassRoberts(BufferedImage img) {
-
         double[][] Sx = {
                 { 1, 0 },
                 { 0, -1 }
@@ -88,26 +81,30 @@ public class FilterService {
 
         int width = img.getWidth();
         int height = img.getHeight();
-
         BufferedImage result = new BufferedImage(width, height, img.getType());
 
         for (int y = 0; y < height - 1; y++) {
             for (int x = 0; x < width - 1; x++) {
+                double gxR = applyKernel(img, x, y, Sx, 0);
+                double gyR = applyKernel(img, x, y, Sy, 0);
+                int gR = (int) Math.min(255, Math.sqrt(gxR * gxR + gyR * gyR));
 
-                double gx = applyKernel(img, x, y, Sx);
-                double gy = applyKernel(img, x, y, Sy);
+                double gxG = applyKernel(img, x, y, Sx, 1);
+                double gyG = applyKernel(img, x, y, Sy, 1);
+                int gG = (int) Math.min(255, Math.sqrt(gxG * gxG + gyG * gyG));
 
-                int g = (int) Math.min(255, Math.sqrt(gx * gx + gy * gy));
+                double gxB = applyKernel(img, x, y, Sx, 2);
+                double gyB = applyKernel(img, x, y, Sy, 2);
+                int gB = (int) Math.min(255, Math.sqrt(gxB * gxB + gyB * gyB));
 
-                result.setRGB(x, y, (g << 16) | (g << 8) | g);
+                result.setRGB(x, y, (gR << 16) | (gG << 8) | gB);
             }
         }
         return result;
     }
 
-    // Passa alta - Sobel
+    // Passa Alta - Sobel
     public static BufferedImage highPassSobel(BufferedImage img) {
-
         double[][] Sx = {
                 { -1, 0, 1 },
                 { -2, 0, 2 },
@@ -122,28 +119,32 @@ public class FilterService {
 
         int width = img.getWidth();
         int height = img.getHeight();
-
         BufferedImage result = new BufferedImage(width, height, img.getType());
 
         for (int y = 1; y < height - 1; y++) {
             for (int x = 1; x < width - 1; x++) {
+                double gxR = applyKernel(img, x, y, Sx, 0);
+                double gyR = applyKernel(img, x, y, Sy, 0);
+                int gR = (int) Math.min(255, Math.sqrt(gxR * gxR + gyR * gyR));
 
-                double gx = applyKernel(img, x, y, Sx);
-                double gy = applyKernel(img, x, y, Sy);
+                double gxG = applyKernel(img, x, y, Sx, 1);
+                double gyG = applyKernel(img, x, y, Sy, 1);
+                int gG = (int) Math.min(255, Math.sqrt(gxG * gxG + gyG * gyG));
 
-                int g = (int) Math.min(255, Math.sqrt(gx * gx + gy * gy));
+                double gxB = applyKernel(img, x, y, Sx, 2);
+                double gyB = applyKernel(img, x, y, Sy, 2);
+                int gB = (int) Math.min(255, Math.sqrt(gxB * gxB + gyB * gyB));
 
-                result.setRGB(x, y, (g << 16) | (g << 8) | g);
+                result.setRGB(x, y, (gR << 16) | (gG << 8) | gB);
             }
         }
         return result;
     }
 
+    // Passa Alta - Canny
     public static BufferedImage highPassCanny(BufferedImage img) {
-
         // Suavização
         BufferedImage blurred = lowPassGaussian(img);
-
         int width = blurred.getWidth();
         int height = blurred.getHeight();
 
@@ -165,7 +166,6 @@ public class FilterService {
 
         for (int y = 1; y < height - 1; y++) {
             for (int x = 1; x < width - 1; x++) {
-
                 double gx = applyKernel(blurred, x, y, Sx);
                 double gy = applyKernel(blurred, x, y, Sy);
 
@@ -179,13 +179,12 @@ public class FilterService {
 
         for (int y = 1; y < height - 1; y++) {
             for (int x = 1; x < width - 1; x++) {
-
                 double angle = direction[x][y] * (180.0 / Math.PI);
-                if (angle < 0)
+                if (angle < 0) {
                     angle += 180;
+                }
 
                 double m = magnitude[x][y];
-
                 double m1 = 0, m2 = 0;
 
                 if ((angle >= 0 && angle < 22.5) || (angle >= 157.5 && angle <= 180)) {
@@ -213,18 +212,15 @@ public class FilterService {
         // Threshold duplo e histerese
         int high = 100;
         int low = 40;
-
         BufferedImage result = new BufferedImage(width, height, img.getType());
 
         for (int y = 1; y < height - 1; y++) {
             for (int x = 1; x < width - 1; x++) {
-
                 double val = nms[x][y];
 
                 if (val >= high) {
-                    result.setRGB(x, y, 0xFFFFFF); // branco (forte)
+                    result.setRGB(x, y, 0xFFFFFF);
                 } else if (val >= low) {
-                    // verifica vizinhança (histerese)
                     boolean strongNeighbor = false;
 
                     for (int i = -1; i <= 1; i++) {
@@ -248,30 +244,30 @@ public class FilterService {
         return result;
     }
 
-    // Aplica a convolução
+    // Aplica a convolução para cada canal RGB
     private static BufferedImage applyConvolution(BufferedImage img, double[][] kernel, double divisor) {
-
         int width = img.getWidth();
         int height = img.getHeight();
-
         BufferedImage result = new BufferedImage(width, height, img.getType());
 
         for (int y = 1; y < height - 1; y++) {
             for (int x = 1; x < width - 1; x++) {
+                double valueR = applyKernel(img, x, y, kernel, 0);
+                double valueG = applyKernel(img, x, y, kernel, 1);
+                double valueB = applyKernel(img, x, y, kernel, 2);
 
-                double value = applyKernel(img, x, y, kernel);
+                int pixelR = (int) Math.min(255, Math.max(0, valueR / divisor));
+                int pixelG = (int) Math.min(255, Math.max(0, valueG / divisor));
+                int pixelB = (int) Math.min(255, Math.max(0, valueB / divisor));
 
-                int pixel = (int) Math.min(255, Math.max(0, value / divisor));
-
-                result.setRGB(x, y, (pixel << 16) | (pixel << 8) | pixel);
+                result.setRGB(x, y, (pixelR << 16) | (pixelG << 8) | pixelB);
             }
         }
         return result;
     }
 
-    // Aplica o kernel
-    private static double applyKernel(BufferedImage img, int x, int y, double[][] kernel) {
-
+    // Aplica o kernel para cada canal RGB
+    private static double applyKernel(BufferedImage img, int x, int y, double[][] kernel, int channel) {
         double sum = 0;
         int kSize = kernel.length;
         int offset = kSize / 2;
@@ -280,7 +276,36 @@ public class FilterService {
 
         for (int i = 0; i < kSize; i++) {
             for (int j = 0; j < kSize; j++) {
+                int xi = x + (i - offset);
+                int yj = y + (j - offset);
 
+                if (xi >= 0 && xi < width && yj >= 0 && yj < height) {
+                    int rgb = img.getRGB(xi, yj);
+                    int value = 0;
+                    if (channel == 0) {
+                        value = (rgb >> 16) & 0xFF;
+                    } else if (channel == 1) {
+                        value = (rgb >> 8) & 0xFF;
+                    } else {
+                        value = rgb & 0xFF;
+                    }
+                    sum += value * kernel[i][j];
+                }
+            }
+        }
+        return sum;
+    }
+
+    // Aplica o kernel
+    private static double applyKernel(BufferedImage img, int x, int y, double[][] kernel) {
+        double sum = 0;
+        int kSize = kernel.length;
+        int offset = kSize / 2;
+        int width = img.getWidth();
+        int height = img.getHeight();
+
+        for (int i = 0; i < kSize; i++) {
+            for (int j = 0; j < kSize; j++) {
                 int xi = x + (i - offset);
                 int yj = y + (j - offset);
 
