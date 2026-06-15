@@ -214,19 +214,19 @@ public class MainFrame extends JFrame {
 
         JMenu menuExtracao = new JMenu("Extração de Características");
 
-        JMenuItem challenge1 = new JMenuItem("Desafio 1");
+        JMenuItem challenge1 = new JMenuItem("Desafio 1 (Relógios)");
         challenge1.addActionListener(e -> validateFeature(img -> FeatureExtractionService.challenge1(img)));
 
-        JMenuItem challenge2 = new JMenuItem("Desafio 2");
+        JMenuItem challenge2 = new JMenuItem("Desafio 2 (Formas)");
         challenge2.addActionListener(e -> validateFeature(img -> FeatureExtractionService.challenge2(img)));
 
-        JMenuItem challenge3 = new JMenuItem("Desafio 3");
+        JMenuItem challenge3 = new JMenuItem("Desafio 3 (Letras)");
         challenge3.addActionListener(e -> validateFeature(img -> FeatureExtractionService.challenge3(img)));
 
-        JMenuItem challenge4 = new JMenuItem("Desafio 4");
+        JMenuItem challenge4 = new JMenuItem("Desafio 4 (Placas)");
         challenge4.addActionListener(e -> validateFeature(img -> FeatureExtractionService.challenge4(img)));
 
-        JMenuItem challenge5 = new JMenuItem("Desafio 5");
+        JMenuItem challenge5 = new JMenuItem("Desafio 5 (Gráficos)");
         challenge5.addActionListener(e -> validateFeature(img -> FeatureExtractionService.challenge5(img)));
 
         menuExtracao.add(challenge1);
